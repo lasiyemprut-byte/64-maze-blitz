@@ -16,45 +16,49 @@ EXIT = 69  # ord('E')
 
 
 def solve_one(grid, width, start, end):
-    """BFS distance from start to end on a flat padded grid (bytes).
+    """Bidirectional BFS on a flat padded grid (bytes).
 
-    grid: bytearray of length height*width, walls are '#'.
+    dist: 0 = unvisited, forward distance+1 as positive, backward
+    distance+1 as negative. The smaller frontier layer expands first.
     Returns the fewest 4-directional steps, or -1 if unreachable.
     """
     if start == end:
         return 0
-    dist = [-1] * len(grid)
-    dist[start] = 0
-    q = [start]
-    head = 0
-    while head < len(q):
-        cur = q[head]
-        head += 1
-        nd = dist[cur] + 1
-        nxt = cur - 1
-        if grid[nxt] != WALL and dist[nxt] < 0:
-            if nxt == end:
-                return nd
-            dist[nxt] = nd
-            q.append(nxt)
-        nxt = cur + 1
-        if grid[nxt] != WALL and dist[nxt] < 0:
-            if nxt == end:
-                return nd
-            dist[nxt] = nd
-            q.append(nxt)
-        nxt = cur - width
-        if grid[nxt] != WALL and dist[nxt] < 0:
-            if nxt == end:
-                return nd
-            dist[nxt] = nd
-            q.append(nxt)
-        nxt = cur + width
-        if grid[nxt] != WALL and dist[nxt] < 0:
-            if nxt == end:
-                return nd
-            dist[nxt] = nd
-            q.append(nxt)
+    dist = [0] * len(grid)
+    dist[start] = 1
+    dist[end] = -1
+    qf = [start]
+    qb = [end]
+    hf = hb = 0
+    while hf < len(qf) and hb < len(qb):
+        if len(qf) - hf <= len(qb) - hb:
+            # expand one forward layer
+            layer_end = len(qf)
+            while hf < layer_end:
+                cur = qf[hf]
+                hf += 1
+                v = dist[cur]
+                for nxt in (cur - 1, cur + 1, cur - width, cur + width):
+                    d = dist[nxt]
+                    if d == 0 and grid[nxt] != WALL:
+                        dist[nxt] = v + 1
+                        qf.append(nxt)
+                    elif d < 0:
+                        return v - d - 1
+        else:
+            # expand one backward layer
+            layer_end = len(qb)
+            while hb < layer_end:
+                cur = qb[hb]
+                hb += 1
+                v = dist[cur]
+                for nxt in (cur - 1, cur + 1, cur - width, cur + width):
+                    d = dist[nxt]
+                    if d == 0 and grid[nxt] != WALL:
+                        dist[nxt] = v - 1
+                        qb.append(nxt)
+                    elif d > 0:
+                        return -v + d - 1
     return -1
 
 
