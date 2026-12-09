@@ -37,23 +37,52 @@ def solve_one(grid, width, start, end):
     grid[end] = 66  # 'B'
     qf = [start]
     qb = [end]
+    qfa = qf.append
+    qba = qb.append
     hf = hb = 0
+    w = width
     while hf < len(qf) and hb < len(qb):
         if len(qf) - hf <= len(qb) - hb:
-            # expand one forward layer
+            # expand one forward layer; neighbours inlined (no per-cell
+            # tuple) and append bound to a local
             layer_end = len(qf)
             while hf < layer_end:
                 cur = qf[hf]
                 hf += 1
                 v = dist[cur]
-                for nxt in (cur - 1, cur + 1, cur - width, cur + width):
-                    g = grid[nxt]
-                    if g == 46:
-                        grid[nxt] = 70
-                        dist[nxt] = v + 1
-                        qf.append(nxt)
-                    elif g == 66:
-                        return v - dist[nxt] - 1
+                nv = v + 1
+                nxt = cur - 1
+                g = grid[nxt]
+                if g == 46:
+                    grid[nxt] = 70
+                    dist[nxt] = nv
+                    qfa(nxt)
+                elif g == 66:
+                    return v - dist[nxt] - 1
+                nxt = cur + 1
+                g = grid[nxt]
+                if g == 46:
+                    grid[nxt] = 70
+                    dist[nxt] = nv
+                    qfa(nxt)
+                elif g == 66:
+                    return v - dist[nxt] - 1
+                nxt = cur - w
+                g = grid[nxt]
+                if g == 46:
+                    grid[nxt] = 70
+                    dist[nxt] = nv
+                    qfa(nxt)
+                elif g == 66:
+                    return v - dist[nxt] - 1
+                nxt = cur + w
+                g = grid[nxt]
+                if g == 46:
+                    grid[nxt] = 70
+                    dist[nxt] = nv
+                    qfa(nxt)
+                elif g == 66:
+                    return v - dist[nxt] - 1
         else:
             # expand one backward layer
             layer_end = len(qb)
@@ -61,14 +90,39 @@ def solve_one(grid, width, start, end):
                 cur = qb[hb]
                 hb += 1
                 v = dist[cur]
-                for nxt in (cur - 1, cur + 1, cur - width, cur + width):
-                    g = grid[nxt]
-                    if g == 46:
-                        grid[nxt] = 66
-                        dist[nxt] = v - 1
-                        qb.append(nxt)
-                    elif g == 70:
-                        return -v + dist[nxt] - 1
+                nv = v - 1
+                nxt = cur - 1
+                g = grid[nxt]
+                if g == 46:
+                    grid[nxt] = 66
+                    dist[nxt] = nv
+                    qba(nxt)
+                elif g == 70:
+                    return -v + dist[nxt] - 1
+                nxt = cur + 1
+                g = grid[nxt]
+                if g == 46:
+                    grid[nxt] = 66
+                    dist[nxt] = nv
+                    qba(nxt)
+                elif g == 70:
+                    return -v + dist[nxt] - 1
+                nxt = cur - w
+                g = grid[nxt]
+                if g == 46:
+                    grid[nxt] = 66
+                    dist[nxt] = nv
+                    qba(nxt)
+                elif g == 70:
+                    return -v + dist[nxt] - 1
+                nxt = cur + w
+                g = grid[nxt]
+                if g == 46:
+                    grid[nxt] = 66
+                    dist[nxt] = nv
+                    qba(nxt)
+                elif g == 70:
+                    return -v + dist[nxt] - 1
     return -1
 
 
