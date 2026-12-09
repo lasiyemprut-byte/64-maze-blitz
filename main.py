@@ -14,14 +14,18 @@ first meeting of the two searches yields the shortest path.
 
 import os
 
-WALL = 35  # ord('#')
-
 
 def solve_one(grid, width, start, end):
     """Bidirectional BFS on a flat padded grid (bytes).
 
-    dist: 0 = unvisited, forward distance+1 as positive, backward
-    distance+1 as negative. The smaller frontier layer expands first.
+    Visited state is encoded in the grid itself: 46 ('.') = open and
+    unvisited, 35 ('#') = wall, 70 ('F') = visited forward, 66 ('B') =
+    visited backward. Distances live in one list (forward distance+1
+    positive, backward distance+1 negative). Each step expands the
+    smaller frontier layer; the first meeting yields the shortest path.
+    Encoding visited state in the grid halves per-neighbour array
+    lookups (one grid read instead of a dist read plus a grid read).
+    The grid is scratch built per maze, so mutating it is safe.
     Returns the fewest 4-directional steps, or -1 if unreachable.
     """
     if start == end:
@@ -29,6 +33,8 @@ def solve_one(grid, width, start, end):
     dist = [0] * len(grid)
     dist[start] = 1
     dist[end] = -1
+    grid[start] = 70  # 'F'
+    grid[end] = 66  # 'B'
     qf = [start]
     qb = [end]
     hf = hb = 0
@@ -41,12 +47,13 @@ def solve_one(grid, width, start, end):
                 hf += 1
                 v = dist[cur]
                 for nxt in (cur - 1, cur + 1, cur - width, cur + width):
-                    d = dist[nxt]
-                    if d == 0 and grid[nxt] != WALL:
+                    g = grid[nxt]
+                    if g == 46:
+                        grid[nxt] = 70
                         dist[nxt] = v + 1
                         qf.append(nxt)
-                    elif d < 0:
-                        return v - d - 1
+                    elif g == 66:
+                        return v - dist[nxt] - 1
         else:
             # expand one backward layer
             layer_end = len(qb)
@@ -55,12 +62,13 @@ def solve_one(grid, width, start, end):
                 hb += 1
                 v = dist[cur]
                 for nxt in (cur - 1, cur + 1, cur - width, cur + width):
-                    d = dist[nxt]
-                    if d == 0 and grid[nxt] != WALL:
+                    g = grid[nxt]
+                    if g == 46:
+                        grid[nxt] = 66
                         dist[nxt] = v - 1
                         qb.append(nxt)
-                    elif d > 0:
-                        return -v + d - 1
+                    elif g == 70:
+                        return -v + dist[nxt] - 1
     return -1
 
 
