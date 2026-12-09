@@ -4,15 +4,15 @@ Reads the single batch file in /input (<id>.in), writes one answer line per
 maze to /output/<id>.out. Standard input is closed and standard output is
 not read during grading, so this program only uses the files.
 
-E1 baseline: layer-by-layer BFS over a flat grid padded with walls
-(mirrors the house reference design).
+Solver: bidirectional BFS over a flat grid padded with walls. Distances are
+stored in one list (0 = unvisited, forward distance+1 positive, backward
+distance+1 negative); each step expands the smaller frontier layer. The
+first meeting of the two searches yields the shortest path.
 """
 
 import os
 
 WALL = 35  # ord('#')
-START = 83  # ord('S')
-EXIT = 69  # ord('E')
 
 
 def solve_one(grid, width, start, end):
