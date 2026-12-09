@@ -9,7 +9,6 @@ E1 baseline: layer-by-layer BFS over a flat grid padded with walls
 """
 
 import os
-from collections import deque
 
 WALL = 35  # ord('#')
 START = 83  # ord('S')
@@ -26,16 +25,36 @@ def solve_one(grid, width, start, end):
         return 0
     dist = [-1] * len(grid)
     dist[start] = 0
-    q = deque((start,))
-    while q:
-        cur = q.popleft()
+    q = [start]
+    head = 0
+    while head < len(q):
+        cur = q[head]
+        head += 1
         nd = dist[cur] + 1
-        for nxt in (cur - 1, cur + 1, cur - width, cur + width):
-            if grid[nxt] != WALL and dist[nxt] < 0:
-                if nxt == end:
-                    return nd
-                dist[nxt] = nd
-                q.append(nxt)
+        nxt = cur - 1
+        if grid[nxt] != WALL and dist[nxt] < 0:
+            if nxt == end:
+                return nd
+            dist[nxt] = nd
+            q.append(nxt)
+        nxt = cur + 1
+        if grid[nxt] != WALL and dist[nxt] < 0:
+            if nxt == end:
+                return nd
+            dist[nxt] = nd
+            q.append(nxt)
+        nxt = cur - width
+        if grid[nxt] != WALL and dist[nxt] < 0:
+            if nxt == end:
+                return nd
+            dist[nxt] = nd
+            q.append(nxt)
+        nxt = cur + width
+        if grid[nxt] != WALL and dist[nxt] < 0:
+            if nxt == end:
+                return nd
+            dist[nxt] = nd
+            q.append(nxt)
     return -1
 
 
