@@ -1,8 +1,10 @@
 """64-Maze Blitz entry: fastest exact shortest-path solver for grid mazes.
 
-Reads the single batch file in /input (<id>.in), writes one answer line per
-maze to /output/<id>.out. Standard input is closed and standard output is
-not read during grading, so this program only uses the files.
+Reads the single batch file in the input directory (MAKEFUN_INPUT_DIR,
+or /input in a container) and writes one answer line per maze to the
+output directory (MAKEFUN_OUTPUT_DIR, or /output in a container).
+Standard input is closed and standard output is not read during grading,
+so this program only uses the files.
 
 Solver: bidirectional BFS over a flat grid padded with walls. Distances are
 stored in one list (0 = unvisited, forward distance+1 positive, backward
@@ -63,8 +65,12 @@ def solve_one(grid, width, start, end):
 
 
 def main():
-    in_dir = "/input"
-    out_dir = "/output"
+    # Mounts are exposed as MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR on every
+    # driver (on the process driver they are host directories; in a
+    # container they are /input and /output). Fall back to the container
+    # paths when the variables are unset.
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     names = [n for n in os.listdir(in_dir) if n.endswith(".in")]
     in_name = names[0]
     case_id = in_name[:-3]
