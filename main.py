@@ -6,10 +6,11 @@ output directory (MAKEFUN_OUTPUT_DIR, or /output in a container).
 Standard input is closed and standard output is not read during grading,
 so this program only uses the files.
 
-Solver: bidirectional BFS over a flat grid padded with walls. Distances are
-stored in one list (0 = unvisited, forward distance+1 positive, backward
-distance+1 negative); each step expands the smaller frontier layer. The
-first meeting of the two searches yields the shortest path.
+Solver: bidirectional BFS over a flat grid padded with walls. Visited
+state is encoded in the grid bytes themselves ('F' forward, 'B'
+backward), distances in one signed list (forward distance+1 positive,
+backward distance+1 negative); each step expands the smaller frontier
+layer. The first meeting of the two searches yields the shortest path.
 """
 
 import os
